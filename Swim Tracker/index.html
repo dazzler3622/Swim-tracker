@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwimTrack - Swimming Performance Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- PWA Setup -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0a1128">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1 class="gradient-text">SwimTrack Pro</h1>
+            <p>Dive into your data. Track your progress across the pool.</p>
+        </header>
+
+        <main class="main-content">
+            <section class="insights-section">
+                <div class="glass-card insights-card" id="insightsCard">
+                    <h2>Last Swim Insights</h2>
+                    <div class="insights-grid" id="insightsGrid">
+                        <!-- Stats injected via JS -->
+                        <p class="empty-msg">Log your second swim to see performance insights!</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="insights-section">
+                <div class="glass-card insights-card" id="bestInsightsCard">
+                    <h2>Personal Best Insights</h2>
+                    <div class="insights-grid" id="bestInsightsGrid">
+                        <!-- Stats injected via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <section class="insights-section">
+                <div class="glass-card insights-card" id="averagesInsightsCard">
+                    <h2>All-Time Averages</h2>
+                    <div class="insights-grid" id="averagesInsightsGrid">
+                        <!-- Stats injected via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <div class="glass-card expandable-card collapsed" id="logSwimCard">
+                    <div class="card-header">
+                        <h2>Log New Swim</h2>
+                        <span class="expand-icon">＋</span>
+                    </div>
+                    <form id="swimForm" class="workout-form">
+                        <div class="form-group">
+                            <label for="dateInput">Date</label>
+                            <input type="date" id="dateInput" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="distanceInput">Distance (m)</label>
+                                <input type="number" id="distanceInput" min="0" placeholder="e.g. 1500" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="durationInput">Time (min)</label>
+                                <input type="number" id="durationInput" min="0" placeholder="e.g. 30">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="caloriesInput">Calories</label>
+                                <input type="number" id="caloriesInput" min="0" placeholder="e.g. 400">
+                            </div>
+                            <div class="form-group">
+                                <label for="hrInput">Avg HR</label>
+                                <input type="number" id="hrInput" min="0" placeholder="e.g. 140">
+                            </div>
+                        </div>
+                        <button type="submit" class="primary-btn">Save Session</button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="charts-section mt-4">
+                <div class="glass-card chart-container">
+                    <div class="chart-header">
+                        <h2>Average Speed Over Time (km/h)</h2>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="distanceChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section class="charts-section mt-4">
+                <div class="glass-card chart-container">
+                    <div class="chart-header">
+                        <h2>Metabolic Intensity (Calories/Hour)</h2>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="caloriesChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <div class="top-widgets mt-4">
+                <div class="glass-card stat-card">
+                    <h3>Total Sessions</h3>
+                    <p id="totalSessionsStat">0</p>
+                </div>
+                <div class="glass-card stat-card">
+                    <h3>Total Distance (m)</h3>
+                    <p id="totalDistanceStat">0</p>
+                </div>
+                <div class="glass-card upload-card">
+                    <div class="card-header" style="margin-bottom: 0.8rem">
+                        <h3>Import Swim Data</h3>
+                        <button id="clearDataBtn" class="danger-btn">Clear All Data</button>
+                    </div>
+                    <div class="upload-zone" id="uploadZone">
+                        <p>Drag & Drop CSV or <label for="csvFileInput" class="upload-label">Browse</label></p>
+                        <input type="file" id="csvFileInput" accept=".csv" class="hidden">
+                        <p class="upload-hint">Format: Date, Time, Calories, Avg HR, Distance</p>
+                        <a href="#" id="downloadTemplate" class="template-link">Download Template</a>
+                    </div>
+                </div>
+
+                <div class="glass-card backup-card">
+                    <h3>Full Backup (JSON)</h3>
+                    <div class="backup-controls">
+                        <button id="exportBackupBtn" class="secondary-btn">Export Backup</button>
+                        <label for="restoreBackupInput" class="secondary-btn">Restore Backup</label>
+                        <input type="file" id="restoreBackupInput" accept=".json" class="hidden">
+                    </div>
+                    <p class="upload-hint">Use this to move your data between devices.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+    
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Service Worker registered.'))
+                    .catch(err => console.log('Service Worker registration failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>
